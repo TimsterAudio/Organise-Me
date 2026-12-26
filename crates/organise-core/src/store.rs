@@ -297,7 +297,12 @@ impl Store {
                 }
             }
         }
-        let todos = self.todos.values().filter(|t| t.trashed);
+        // A deleted project takes its to-dos with it.
+        let binned = |t: &Todo| {
+            let project = t.project.as_ref().and_then(|p| self.projects.get(p));
+            t.trashed || project.is_some_and(|p| p.trashed)
+        };
+        let todos = self.todos.values().filter(|t| binned(t));
         let todos = todos.map(|t| t.id.clone()).collect();
         purge(&self.root, &mut self.todos, todos, &mut self.problems);
         let projects = self.projects.values().filter(|t| t.trashed);
@@ -395,6 +400,23 @@ mod tests {
             r.next(day(2026, 1, 31), day(2026, 3, 1)),
             Some(day(2026, 3, 31))
         );
+    }
+
+    #[test]
+    fn emptying_a_deleted_project_takes_its_todos() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = Store::open(dir.path()).unwrap();
+        s.put_project(Project {
+            id: "p".into(),
+            trashed: true,
+            ..Default::default()
+        });
+        let mut t = s.new_todo();
+        t.project = Some("p".into());
+        s.put_todo(t);
+        s.empty_trash();
+        s.load();
+        assert!(s.is_empty());
     }
 
     #[test]

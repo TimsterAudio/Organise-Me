@@ -21,6 +21,28 @@ A to-do list modelled on Things (its way of working, not its name or artwork), s
 - A folder is only synced if it's empty or has `organise-me.json`.
 - The calendar address is a secret: never put it in a message or log.
 
+## Where to look
+
+| File | What's in it |
+|---|---|
+| `crates/organise-core/src/model.rs` | To-do, project, area, repeats |
+| `crates/organise-core/src/store.rs` | The data folder, saving, conflicts, the Trash |
+| `crates/organise-core/src/lists.rs` | What shows on each list |
+| `crates/organise-core/src/calendar.rs` | Reading iCal, repeating events, time zones |
+| `src/app.rs`, `src/row.rs` | Sidebar, lists, the to-do card |
+| `src/widget.rs` | The floating Today window |
+| `src/state.rs` | What window and widget share; saving after typing; reloading |
+| `src/sync.rs`, `src/shares.rs` | Sync and the Windows share |
+| `src/feed.rs` | Fetching calendars |
+
+## Conventions
+
+- Copy: sentence case, plain words, day-first dates.
+- Every stored struct has `#[serde(default)]` and keeps unknown fields; add fields, don't rename them.
+- Losing a to-do is the worst outcome: trash rather than delete, and keep both when unsure.
+- Update the README, CHANGELOG.md and ROADMAP.md with any change someone would notice.
+- Build only roadmap items the owner has said yes to.
+
 ## Checks before pushing
 
 ```sh
@@ -35,3 +57,9 @@ For anything visible, run it under Xvfb and look, in light and dark. `ORGANISE_M
 ## Not verified
 
 Windows at run time; a real SMB share through `gio`; the keyring; a real Google calendar.
+
+## State
+
+0.1.0, 2026-12-26, merged into `main` at the owner's request. Built in a Linux cloud session: tests pass (including a two-computer conflict run through the sync engine), clippy is clean for Linux and Windows, and GitHub Actions built both programs. Looked at under Xvfb: Today, the to-do card, the date menu, Upcoming, Settings (dark) and the widget, with made-up data.
+
+The owner's other apps: Isobar (weather), Waypoint (holidays; its D1 is a before-you-go to-do list) and One_Drive_Sync.

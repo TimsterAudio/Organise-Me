@@ -325,7 +325,43 @@ impl App {
             }
             _ => {}
         }
+        match list {
+            List::Trash => self.deleted_projects(ui),
+            List::Logbook => self.completed_projects(ui),
+            _ => {}
+        }
         ui.add_space(8.0);
+    }
+
+    fn deleted_projects(&mut self, ui: &mut Ui) {
+        let projects = self.st.store.projects.values();
+        let gone: Vec<Project> = projects.filter(|p| p.trashed).cloned().collect();
+        for mut pr in gone {
+            ui.horizontal(|ui| {
+                let (r, _) = ui.allocate_exact_size(vec2(22.0, 22.0), egui::Sense::hover());
+                let colour = draw::colour(ui.ctx(), Icon::Project);
+                draw::icon(ui.painter(), r.center(), Icon::Project, colour);
+                ui.label(format!("Project: {}", pr.title));
+                if ui.button("Put back").clicked() {
+                    pr.trashed = false;
+                    self.st.store.put_project(pr.clone());
+                }
+            });
+        }
+    }
+
+    fn completed_projects(&mut self, ui: &mut Ui) {
+        let mut go = None;
+        let projects = self.st.store.projects.values();
+        for pr in projects.filter(|p| !p.trashed && p.done.is_some()) {
+            let name = format!("Project: {}", pr.title);
+            if draw::nav(ui, Icon::Project, &name, 0, false, 0.0).clicked() {
+                go = Some(List::Project(pr.id.clone()));
+            }
+        }
+        if let Some(l) = go {
+            self.go(l);
+        }
     }
 
     fn project_head(&mut self, ui: &mut Ui, id: &str) {
@@ -458,8 +494,25 @@ impl App {
 
     fn plain(&mut self, ui: &mut Ui, list: &List, now: NaiveDate) {
         let filed = !matches!(list, List::Project(_));
-        let ids = self.ids(list, now);
-        if ids.is_empty() {
+        let mut ids = self.ids(list, now);
+        // A completed project keeps showing what was left open in it.
+        if let List::Project(pid) = list {
+            let done = |p: &Project| p.done.is_some();
+            if self.st.store.projects.get(pid).is_some_and(done) {
+                let todos = self.st.store.todos.values();
+                ids = todos
+                    .filter(|t| t.project.as_ref() == Some(pid) && !t.trashed && t.done.is_none())
+                    .map(|t| t.id.clone())
+                    .collect();
+            }
+        }
+        let projects = self.st.store.projects.values();
+        let listed = match list {
+            List::Trash => projects.filter(|p| p.trashed).count(),
+            List::Logbook => projects.filter(|p| !p.trashed && p.done.is_some()).count(),
+            _ => 0,
+        };
+        if ids.is_empty() && listed == 0 {
             ui.colored_label(pal(ui.ctx()).ink2, "Nothing here.");
         }
         let someday = |st: &State, id: &str| {

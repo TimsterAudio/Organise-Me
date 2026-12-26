@@ -6,14 +6,19 @@ One program. No account, no server.
 
 ## What it does
 
-- **Lists:** Inbox, Today (with This evening), Upcoming, Anytime, Someday, Logbook, Trash.
-- **Areas and projects.**
-- **To-dos:** notes, when, deadline, repeat, tags, checklist. Search.
-- **Google Calendar:** events shown in Today and Upcoming (read only).
+- **Lists:** Inbox, Today (with This evening), Upcoming (a fortnight day by day, then Later), Anytime, Someday, Logbook, Trash.
+- **Areas and projects.** Completed projects are listed in the Logbook, where you can reopen them; deleted ones in the Trash, where you can put them back.
+- **To-dos:** notes, when, deadline, tags, checklist, and repeats every so many days, weeks, months or years, counted from the due date or from the day you tick it. Search covers titles, notes and tags.
+- **Google Calendar:** events shown in Today and Upcoming (read only), refreshed every 15 minutes and kept for when you're offline.
 - **Desktop widget:** a small window showing Today, to tick off and add to.
 - **Sync:** a master folder on one computer, kept in step with the others over your network, using [One_Drive_Sync](https://github.com/TimsterAudio/One_Drive_Sync).
+- **Light and dark**, or following the computer.
 
-**Status: 0.1.0, first build.** Tried on Linux with made-up data and a folder standing in for the other computer. Not yet tried on Windows, against a real Windows share, or with a real Google calendar. Keep another copy of anything you can't lose.
+**Status: 0.1.0, first build.** Tried on Linux with made-up data and a folder standing in for the other computer. Windows builds but hasn't been run; nor has a real Windows share or a real Google calendar. Keep another copy of anything you can't lose.
+
+## Getting it
+
+Each push is built by GitHub: open **Actions**, pick the latest run of **Build**, and download `organise-me-windows-x64.exe` or `organise-me-linux-x64.tar.gz` from **Artifacts** (you need to be signed in; GitHub keeps them for a limited time). The program isn't code-signed, so Windows may warn about it.
 
 ## Running it
 
@@ -21,7 +26,7 @@ One program. No account, no server.
 cargo run --release
 ```
 
-`organise-me --widget` opens just the widget. Building on Linux needs `libxkbcommon-dev libwayland-dev libgl1-mesa-dev`.
+`organise-me --widget` opens just the widget, as does **Open the desktop widget** in the sidebar. To run from source you need Rust. Building on Linux needs `libxkbcommon-dev libwayland-dev libgl1-mesa-dev`.
 
 ## Setting up
 
@@ -52,7 +57,7 @@ Drag it by its header, resize from the corner, **Pin** to keep it above other wi
 
 ## Not there yet
 
-Drag to reorder · reminders and notifications · starting the widget at login · undo · a tray icon.
+See [ROADMAP.md](ROADMAP.md). The main gaps: drag to reorder, reminders, undo, starting the widget at login, and a tray icon.
 
 ## Where things are
 
@@ -60,3 +65,22 @@ Drag to reorder · reminders and notifications · starting the widget at login �
 |---|---|---|
 | Settings | `~/.config/organise-me/` | `%APPDATA%\organise-me\` |
 | To-dos (unless changed) | `~/.local/share/organise-me/data/` | `%APPDATA%\organise-me\data\` |
+
+The data folder holds `todos/`, `projects/` and `areas/`, one JSON file each, and `organise-me.json`, which marks the folder as Organise Me's.
+
+## If something's wrong
+
+- **"… has other files in it"**: a synced folder must be empty, or one Organise Me already uses. Both this computer's folder and the master are checked.
+- **"Not connected"**: check the PC is on and the folder is shared, and the names in Settings. A refused password isn't retried, so it can't lock your Windows account: enter it again and save.
+- **"Another Organise Me window is syncing"**: normal when the widget and the window are both open.
+- **Calendar not updated**: use the address ending in `.ics`. The last copy fetched keeps showing.
+
+## Checking the code
+
+```bash
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+`crates/organise-core` holds everything that doesn't need a window; `src/` is the window and the widget.
