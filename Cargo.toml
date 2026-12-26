@@ -1,0 +1,33 @@
+[workspace]
+members = ["crates/organise-core"]
+
+[package]
+name = "organise-me"
+version = "0.1.0"
+description = "A to-do list for Linux and Windows"
+edition = "2021"
+
+[dependencies]
+organise-core = { path = "crates/organise-core" }
+eframe = { version = "0.36", default-features = false, features = ["glow", "default_fonts", "wayland", "x11"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+rfd = "0.15"
+ureq = "3"
+# The sync engine, without its OneDrive half.
+one_drive_sync = { git = "https://github.com/TimsterAudio/One_Drive_Sync", rev = "441d01b633dfcf7501dcbb2bffbaaf45314ff49b", default-features = false }
+# Share passwords, for connecting a Windows share from Linux.
+keyring-core = "1"
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+zbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-native-keyring-store = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
